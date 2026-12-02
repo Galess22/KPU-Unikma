@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PublicRoute, TopNav } from './components/TopNav';
-import { apiRequest } from './lib/api';
+import { ApiError, apiRequest } from './lib/api';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { AdminLoginPage } from './pages/AdminLoginPage';
 import { CandidatePage } from './pages/CandidatePage';
@@ -30,23 +30,39 @@ export default function App() {
   const [route, setRoute] = useState<PublicRoute>(getInitialRoute);
   const [publicData, setPublicData] = useState<PublicElectionPayload | null>(null);
   const [loadingPublic, setLoadingPublic] = useState(true);
+  const [publicError, setPublicError] = useState<string | null>(null);
   const [voterProfile, setVoterProfile] = useState<VoterProfile | null>(null);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [completionToast, setCompletionToast] = useState<string | null>(null);
 
-  const loadPublicData = useCallback(async () => {
+  const loadPublicData = useCallback(async (attempt = 0) => {
+    setPublicError(null);
+    if (attempt === 0) {
+      setLoadingPublic(true);
+    }
     try {
       const data = await apiRequest<PublicElectionPayload>('/api/public/election');
       setPublicData(data);
-    } catch {
-      // handled gracefully
-    } finally {
+      setPublicError(null);
+      setLoadingPublic(false);
+    } catch (err) {
+      if (attempt < 2) {
+        setTimeout(() => {
+          loadPublicData(attempt + 1);
+        }, 2500);
+        return;
+      }
+      setPublicError(
+        err instanceof ApiError
+          ? err.message
+          : 'Tidak dapat terhubung ke server pemilihan. Silakan muat ulang halaman.',
+      );
       setLoadingPublic(false);
     }
   }, []);
 
   useEffect(() => {
-    loadPublicData();
+    loadPublicData(0);
   }, [loadPublicData]);
 
   useEffect(() => {
@@ -65,7 +81,7 @@ export default function App() {
       setRoute(next);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (next === '/' || next === '/kandidat' || next === '/hasil') {
-        loadPublicData();
+        loadPublicData(0);
       }
     },
     [loadPublicData],
@@ -78,7 +94,7 @@ export default function App() {
         onNavigate={navigate}
         onLogout={() => {
           setAdminUser(null);
-          loadPublicData();
+          loadPublicData(0);
         }}
       />
     );
@@ -90,10 +106,22 @@ export default function App() {
 
       <div className="flex-1">
         {route === '/' && (
-          <LandingPage data={publicData} loading={loadingPublic} onNavigate={navigate} />
+          <LandingPage
+            data={publicData}
+            loading={loadingPublic}
+            error={publicError}
+            onRetry={() => loadPublicData(0)}
+            onNavigate={navigate}
+          />
         )}
         {route === '/kandidat' && (
-          <CandidatePage data={publicData} loading={loadingPublic} onNavigate={navigate} />
+          <CandidatePage
+            data={publicData}
+            loading={loadingPublic}
+            error={publicError}
+            onRetry={() => loadPublicData(0)}
+            onNavigate={navigate}
+          />
         )}
         {route === '/login' && (
           <VoterLoginPage
@@ -109,7 +137,7 @@ export default function App() {
             onVoteComplete={(msg) => {
               setVoterProfile(null);
               setCompletionToast(msg);
-              loadPublicData();
+              loadPublicData(0);
             }}
           />
         )}
@@ -117,7 +145,12 @@ export default function App() {
           <CompletionPage toastMessage={completionToast} onNavigate={navigate} />
         )}
         {route === '/hasil' && (
-          <PublicResultsPage data={publicData} loading={loadingPublic} />
+          <PublicResultsPage
+            data={publicData}
+            loading={loadingPublic}
+            error={publicError}
+            onRetry={() => loadPublicData(0)}
+          />
         )}
         {route === '/admin/login' && (
           <AdminLoginPage

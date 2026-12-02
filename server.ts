@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import express, { NextFunction, Request, Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +26,7 @@ import {
   generateRawToken,
   hashSecret,
   hashToken,
-  SessionPayload,
+  type SessionPayload,
   signSessionToken,
   verifySecret,
   verifySessionToken,
@@ -1443,9 +1443,18 @@ app.get('/api/health', async (_req: Request, res: Response) => {
 
 // ======================= VITE / STATIC SERVING =======================
 
+app.use('/api/*', (_req: Request, res: Response) => {
+  res.status(404).json({ error: 'Endpoint API tidak ditemukan.' });
+});
+
 async function startServer() {
   const distDir = path.resolve(__dirname, 'dist');
-  const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(distDir);
+  const isDevRuntime =
+    process.env.NODE_ENV === 'development' ||
+    process.env.npm_lifecycle_event === 'dev' ||
+    process.env.DISABLE_HMR === 'true';
+  const isProd =
+    (process.env.NODE_ENV === 'production' || !isDevRuntime) && fs.existsSync(distDir);
 
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');

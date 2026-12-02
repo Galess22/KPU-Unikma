@@ -1,4 +1,4 @@
-import { ArrowRight, Calendar, Clock, ShieldCheck, Users, Vote } from 'lucide-react';
+import { AlertCircle, ArrowRight, Calendar, Clock, RefreshCw, ShieldCheck, Users, Vote } from 'lucide-react';
 import { ElectionStatusInline } from '../components/StatusText';
 import type { PublicRoute } from '../components/TopNav';
 import type { PublicElectionPayload } from '../types/election';
@@ -6,10 +6,41 @@ import type { PublicElectionPayload } from '../types/election';
 interface LandingPageProps {
   data: PublicElectionPayload | null;
   loading: boolean;
+  error: string | null;
+  onRetry: () => void;
   onNavigate: (route: PublicRoute) => void;
 }
 
-export function LandingPage({ data, loading, onNavigate }: LandingPageProps) {
+export function LandingPage({ data, loading, error, onRetry, onNavigate }: LandingPageProps) {
+  if (!loading && !data) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+        <div
+          role="alert"
+          className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm"
+        >
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+            <AlertCircle className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h1 className="mt-4 font-display text-xl font-bold text-[#0F294A]">
+            Gagal Memuat Data Pemilihan
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">
+            {error || 'Koneksi ke server pemilihan sedang mengalami gangguan. Silakan coba lagi.'}
+          </p>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#0F294A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#173B69] cursor-pointer"
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            <span>Coba Muat Ulang</span>
+          </button>
+        </div>
+      </main>
+    );
+  }
+
   if (loading || !data) {
     return (
       <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">

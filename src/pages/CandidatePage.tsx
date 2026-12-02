@@ -1,14 +1,38 @@
-import { ArrowLeft, Briefcase, CheckSquare, Compass, Vote } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Briefcase, CheckSquare, Compass, RefreshCw, Vote } from 'lucide-react';
 import type { PublicRoute } from '../components/TopNav';
 import type { PublicElectionPayload } from '../types/election';
 
 interface CandidatePageProps {
   data: PublicElectionPayload | null;
   loading: boolean;
+  error: string | null;
+  onRetry: () => void;
   onNavigate: (route: PublicRoute) => void;
 }
 
-export function CandidatePage({ data, loading, onNavigate }: CandidatePageProps) {
+export function CandidatePage({ data, loading, error, onRetry, onNavigate }: CandidatePageProps) {
+  if (!loading && !data) {
+    return (
+      <main className="mx-auto max-w-xl px-4 py-16 text-center">
+        <div role="alert" className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+          <AlertCircle className="mx-auto h-8 w-8 text-amber-600" aria-hidden="true" />
+          <h1 className="mt-3 font-display text-lg font-bold text-[#0F294A]">
+            Gagal Memuat Profil Pasangan Calon
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">{error || 'Silakan coba muat ulang.'}</p>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#0F294A] px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            <span>Coba Muat Ulang</span>
+          </button>
+        </div>
+      </main>
+    );
+  }
+
   if (loading || !data) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">

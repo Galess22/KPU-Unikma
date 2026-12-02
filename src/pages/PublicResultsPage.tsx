@@ -1,4 +1,4 @@
-import { Lock, Users } from 'lucide-react';
+import { AlertCircle, Lock, RefreshCw, Users } from 'lucide-react';
 import { ParticipationDoughnutChart, VoteBarChart, VoteDoughnutChart } from '../components/Charts';
 import { ElectionStatusInline } from '../components/StatusText';
 import type { PublicElectionPayload } from '../types/election';
@@ -6,9 +6,33 @@ import type { PublicElectionPayload } from '../types/election';
 interface PublicResultsPageProps {
   data: PublicElectionPayload | null;
   loading: boolean;
+  error: string | null;
+  onRetry: () => void;
 }
 
-export function PublicResultsPage({ data, loading }: PublicResultsPageProps) {
+export function PublicResultsPage({ data, loading, error, onRetry }: PublicResultsPageProps) {
+  if (!loading && !data) {
+    return (
+      <main className="mx-auto max-w-xl px-4 py-16 text-center">
+        <div role="alert" className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+          <AlertCircle className="mx-auto h-8 w-8 text-amber-600" aria-hidden="true" />
+          <h1 className="mt-3 font-display text-lg font-bold text-[#0F294A]">
+            Gagal Memuat Hasil Pemilihan
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">{error || 'Silakan coba muat ulang.'}</p>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#0F294A] px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            <span>Coba Muat Ulang</span>
+          </button>
+        </div>
+      </main>
+    );
+  }
+
   if (loading || !data) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-12">
