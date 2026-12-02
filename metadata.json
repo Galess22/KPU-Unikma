@@ -1,0 +1,6 @@
+{
+  "name": "E-Voting BEM Universitas Komputama",
+  "description": "Sistem pemungutan suara elektronik (referendum calon tunggal) untuk Pemilihan Presiden dan Wakil Presiden BEM Universitas Komputama.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
